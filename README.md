@@ -30,6 +30,8 @@ Features:
 - The webcams of the host are discovered with ffmpeg on Linux (v4l2), macOS (avfoundation) and Windows (dshow) with a single button in the frontend.
 - A notification is shown in the frontend for each new webcam discovered.
 - The webcams are saved in the plugin config and can be edited: each webcam has a name, a video source and an audio source.
+- Matter snapshots (`CaptureSnapshot`) are captured from the webcam and letterboxed to preserve aspect ratio.
+- Soft privacy controls (`SoftLivestreamPrivacyModeEnabled` and `SoftRecordingPrivacyModeEnabled`) are enabled and enforced by Matterbridge; watermark and on-screen display features are disabled.
 - Each webcam can be previewed in an ffplay window with the Play button in the frontend (not available in docker).
 - In docker, ffmpeg can be installed automatically at start if it is not found.
 
@@ -44,7 +46,7 @@ Features:
 
 ### Matterbridge
 
-Requires Matterbridge `3.11.0` or later. See the complete guidelines on [Matterbridge](https://matterbridge.io/README.html) for more information.
+Requires Matterbridge `3.11.9` or later. See the complete guidelines on [Matterbridge](https://matterbridge.io/README.html) for more information.
 
 ### Matter controller
 
@@ -56,7 +58,7 @@ Requires the full [`ffmpeg`](https://ffmpeg.org/) build (it includes `ffplay`) t
 
 In Docker, enable the `autoInstallFfmpeg` option (enabled by default) and the plugin installs ffmpeg at start with `apk` or `apt-get` if it is not found. If you use more than one ffmpeg plugin (camera, webcam), enable it on only one of them: concurrent installs fail on the package manager lock.
 
-The **Install ffmpeg (Linux only)** button installs ffmpeg on demand, including outside Docker. Matterbridge must run as root on Linux with `apk` (Alpine) or `apt-get` (Debian/Ubuntu). The frontend reports the result; if ffmpeg is already installed, no installation is performed. On macOS and Windows, install ffmpeg manually.
+The **Install ffmpeg (Linux only)** button installs ffmpeg on demand, including outside Docker. Matterbridge must run as root or with passwordless sudo on Linux with `apk` (Alpine) or `apt-get` (Debian/Ubuntu). The frontend reports the result; if ffmpeg is already installed, no installation is performed. On macOS and Windows, install ffmpeg manually.
 
 #### Linux (Debian/Ubuntu)
 
@@ -82,15 +84,15 @@ In the frontend open the plugin config and press Discover in the webcams section
 
 The sources depend on the platform:
 
-| Platform | Video source                             | Audio source        |
-| -------- | ---------------------------------------- | ------------------- |
-| Linux    | the device path, i.e. /dev/video0        | not used            |
-| macOS    | the device name, i.e. FaceTime HD Camera | the microphone name |
-| Windows  | the device name, i.e. Integrated Camera  | the microphone name |
+| Platform | Video source                             | Audio source                                                          |
+| -------- | ---------------------------------------- | --------------------------------------------------------------------- |
+| Linux    | the device path, i.e. /dev/video0        | the ALSA device, i.e. hw:0,0 (Matter streaming only; ignored by Play) |
+| macOS    | the device name, i.e. FaceTime HD Camera | the microphone name                                                   |
+| Windows  | the device name, i.e. Integrated Camera  | the microphone name                                                   |
 
 Leave the audio source empty for no audio. Press Play to check the webcam in an ffplay window.
 
-Each webcam also supports `videoResolution` (`auto`, `640x480`, `1280x720`, or `1920x1080`) and `videoBitrate` (positive encoder bitrate in kbps). Missing values and newly discovered webcams default to `auto` and `1000`; existing configured values are preserved. `auto` follows the controller's requested resolution. These options apply to Matter streaming, not the local Play preview. Save and restart the plugin to apply changes.
+Each webcam also supports `videoResolution` (`auto`, `1920x1080`, `1280x720` or `640x360` (16:9), or `1280x960`, `640x480` or `320x240` (4:3)) and `videoBitrate` (positive encoder bitrate in kbps). Missing values and newly discovered webcams default to `auto` and `1000`; existing configured values are preserved. `auto` selects the largest supported resolution matching the allocated video stream's codec, resolution bounds, and maximum bitrate; the webcam must offer the chosen capture resolution. With the OHF Matter Server 1.4.0 dashboard, use a fixed `videoResolution` to pick a resolution below `1920x1080`. In `auto` mode, Matterbridge keeps `videoBitrate` within the allocated stream's range and at or above the selected mode's minimum bitrate. Suggested bitrate values: ~300 for `320x240`, ~600 for `640x360`, ~800 for `640x480`, ~2000 for `1280x720`, ~2200 for `1280x960`, and ~2500 for `1920x1080`. These options apply to Matter streaming, not the local Play preview. Save and restart the plugin to apply changes.
 
 ## Webcam access
 

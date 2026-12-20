@@ -34,7 +34,19 @@ If you like this project and find it useful, please consider giving it a star on
 
 ## [1.0.2] - Dev branch
 
+### Breaking changes
+
+- [matterbridge]: Require matterbridge v.3.11.9.
+
+### Added
+
+- [config]: Add the `640x360`, `1280x960` and `320x240` video resolutions and the matching bitrate hints.
+
 ### Changed
+
+- [camera]: Pass `privacy: true` and disable `watermark` and `osd` features on `Camera` endpoints.
+- [package]: Set the automator workflow to `dev`.
+- [docs]: Update schema and README descriptions for Matterbridge 3.11.9 camera resolution, bitrate, snapshot, and privacy behavior.
 
 - [package]: Upgrade package.
 - [package]: Bump `@types/node` to v.26.6.12.
