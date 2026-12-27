@@ -35,10 +35,10 @@ import { getErrorMessage, isDocker } from 'matterbridge/utils';
 export type WebcamConfig = {
   /** The video source: the device name on macOS and Windows, the device path on Linux. */
   videoSource: string;
-  /** The audio source: the microphone name on macOS and Windows. Empty for no audio. */
+  /** The audio source: the microphone name on macOS and Windows, or the ALSA device on Linux (Matter streaming only; ignored by Play). Empty for no audio. */
   audioSource: string;
   /** Output resolution; auto follows the controller request. */
-  videoResolution?: 'auto' | '640x480' | '1280x720' | '1920x1080';
+  videoResolution?: 'auto' | '1920x1080' | '1280x720' | '640x360' | '1280x960' | '640x480' | '320x240';
   /** Target video encoder bitrate in kbps (default 1000). */
   videoBitrate?: number;
   /** The play action button. */
@@ -75,8 +75,8 @@ export class WebcamPlatform extends MatterbridgeDynamicPlatform {
     super(matterbridge, log, config);
 
     // Verify that Matterbridge is the correct version
-    if (typeof this.verifyMatterbridgeVersion !== 'function' || !this.verifyMatterbridgeVersion('3.11.0')) {
-      throw new Error(`This plugin requires Matterbridge version >= "3.11.0". Please update Matterbridge to the latest version in the frontend.`);
+    if (typeof this.verifyMatterbridgeVersion !== 'function' || !this.verifyMatterbridgeVersion('3.11.9')) {
+      throw new Error(`This plugin requires Matterbridge version >= "3.11.9". Please update Matterbridge to the latest version in the frontend.`);
     }
 
     this.log.info(`Initializing platform ${this.config.name}...`);
@@ -128,6 +128,9 @@ export class WebcamPlatform extends MatterbridgeDynamicPlatform {
       if (testVideo) this.log.notice(`Webcam ${name} uses the test video source`);
       if (testAudio) this.log.notice(`Webcam ${name} uses the test audio source`);
       const camera = new Camera(name.slice(0, 32), serial, {
+        privacy: true,
+        watermark: false,
+        osd: false,
         weriftOfferOptions: {
           offerVideo: true,
           offerAudio: !!webcam.audioSource,
