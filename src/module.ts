@@ -122,9 +122,9 @@ export class WebcamPlatform extends MatterbridgeDynamicPlatform {
       // The serial is WEBCAM- plus the first 16 hex chars of the sha256 of the webcam name: stable, unique and always 23 characters
       // Matter limits serialNumber and nodeLabel to 32 characters, so the name is truncated
       const serial = `WEBCAM-${createHash('sha256').update(name).digest('hex').slice(0, 16)}`;
-      // A source containing "test" is wired to the ffmpeg test source
-      const testVideo = webcam.videoSource.includes('test');
-      const testAudio = webcam.audioSource.includes('test');
+      // Only the exact source "test" is wired to the ffmpeg test source
+      const testVideo = webcam.videoSource === 'test';
+      const testAudio = webcam.audioSource === 'test';
       if (testVideo) this.log.notice(`Webcam ${name} uses the test video source`);
       if (testAudio) this.log.notice(`Webcam ${name} uses the test audio source`);
       const camera = new Camera(name.slice(0, 32), serial, {

@@ -228,12 +228,12 @@ describe('TestPlatform', () => {
     expect(behaviors.cameraOptions).toHaveBeenLastCalledWith(expect.objectContaining({ videoSource: 'webcam', videoResolution }));
   });
 
-  it('should wire a source containing test to the test source', async () => {
+  it('should wire the exact source test to the test source', async () => {
     const webcamPlatform = new WebcamPlatform(matterbridge, log, {
       ...config,
       webcams: {
         'Test Video': { videoSource: 'test', audioSource: 'Mic' },
-        'Test Audio': { videoSource: '0', audioSource: 'mytest' },
+        'Test Audio': { videoSource: '0', audioSource: 'test' },
       },
     });
     vi.spyOn(webcamPlatform, 'registerDevice').mockResolvedValue();
@@ -244,6 +244,23 @@ describe('TestPlatform', () => {
     expect(behaviors.cameraOptions.mock.calls[1][0]).toMatchObject({ videoSource: 'webcam', videoSourceDevice: '0', audioSource: 'test', audioSourceDevice: undefined });
     expect(loggerNoticeSpy).toHaveBeenCalledWith('Webcam Test Video uses the test video source');
     expect(loggerNoticeSpy).toHaveBeenCalledWith('Webcam Test Audio uses the test audio source');
+  });
+
+  it('should not wire a source that only contains test to the test source', async () => {
+    const webcamPlatform = new WebcamPlatform(matterbridge, log, {
+      ...config,
+      webcams: { Front: { videoSource: 'Contest Cam', audioSource: 'mytest' } },
+    });
+    vi.spyOn(webcamPlatform, 'registerDevice').mockResolvedValue();
+    vi.spyOn(webcamPlatform, 'validateDevice').mockReturnValue(true);
+
+    await webcamPlatform.onStart();
+    expect(behaviors.cameraOptions.mock.calls[0][0]).toMatchObject({
+      videoSource: 'webcam',
+      videoSourceDevice: 'Contest Cam',
+      audioSource: 'microphone',
+      audioSourceDevice: 'mytest',
+    });
   });
 
   it('should not register a camera that is not valid on start', async () => {
