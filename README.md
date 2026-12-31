@@ -31,7 +31,7 @@ Features:
 - A notification is shown in the frontend for each new webcam discovered.
 - The webcams are saved in the plugin config and can be edited: each webcam has a name, a video source and an audio source.
 - Matter snapshots (`CaptureSnapshot`) are captured from the webcam and letterboxed to preserve aspect ratio.
-- Soft privacy controls (`SoftLivestreamPrivacyModeEnabled` and `SoftRecordingPrivacyModeEnabled`) are enabled and enforced by Matterbridge; watermark and on-screen display features are disabled.
+- Soft privacy controls (`SoftLivestreamPrivacyModeEnabled` and `SoftRecordingPrivacyModeEnabled`) are enabled and enforced by Matterbridge; watermark, on-screen display, and image rotation and flip features are disabled.
 - Each webcam can be previewed in an ffplay window with the Play button in the frontend (not available in docker).
 - In docker, ffmpeg can be installed automatically at start if it is not found.
 
