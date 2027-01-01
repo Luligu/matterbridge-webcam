@@ -31,7 +31,7 @@ Features:
 - A notification is shown in the frontend for each new webcam discovered.
 - The webcams are saved in the plugin config and can be edited: each webcam has a name, a video source and an audio source.
 - Matter snapshots (`CaptureSnapshot`) are captured from the webcam and letterboxed to preserve aspect ratio.
-- Soft privacy controls (`SoftLivestreamPrivacyModeEnabled` and `SoftRecordingPrivacyModeEnabled`) are enabled and enforced by Matterbridge; watermark and on-screen display features are disabled.
+- Soft privacy controls (`SoftLivestreamPrivacyModeEnabled` and `SoftRecordingPrivacyModeEnabled`) are enabled and enforced by Matterbridge; watermark, on-screen display, and image rotation and flip features are disabled.
 - Each webcam can be previewed in an ffplay window with the Play button in the frontend (not available in docker).
 - In docker, ffmpeg can be installed automatically at start if it is not found.
 
@@ -46,7 +46,7 @@ Features:
 
 ### Matterbridge
 
-Requires Matterbridge `3.11.9` or later. See the complete guidelines on [Matterbridge](https://matterbridge.io/README.html) for more information.
+Requires Matterbridge `3.11.10` or later. See the complete guidelines on [Matterbridge](https://matterbridge.io/README.html) for more information.
 
 ### Matter controller
 
@@ -92,7 +92,7 @@ The sources depend on the platform:
 
 Leave the audio source empty for no audio. Press Play to check the webcam in an ffplay window.
 
-Each webcam also supports `videoResolution` (`auto`, `1920x1080`, `1280x720` or `640x360` (16:9), or `1280x960`, `640x480` or `320x240` (4:3)) and `videoBitrate` (positive encoder bitrate in kbps). Missing values and newly discovered webcams default to `auto` and `1000`; existing configured values are preserved. `auto` selects the largest supported resolution matching the allocated video stream's codec, resolution bounds, and maximum bitrate; the webcam must offer the chosen capture resolution. With the OHF Matter Server 1.4.0 dashboard, use a fixed `videoResolution` to pick a resolution below `1920x1080`. In `auto` mode, Matterbridge keeps `videoBitrate` within the allocated stream's range and at or above the selected mode's minimum bitrate. Suggested bitrate values: ~300 for `320x240`, ~600 for `640x360`, ~800 for `640x480`, ~2000 for `1280x720`, ~2200 for `1280x960`, and ~2500 for `1920x1080`. These options apply to Matter streaming, not the local Play preview. Save and restart the plugin to apply changes.
+Each webcam also supports `videoResolution` (`auto`, `1920x1080`, `1280x720` or `640x360` (16:9), or `1280x960`, `640x480` or `320x240` (4:3)) and `videoBitrate` (positive encoder bitrate in kbps). Missing values and newly discovered webcams default to `auto` and `1000`; existing configured values are preserved. `auto` selects the largest supported resolution matching the allocated video stream's codec, resolution bounds, and maximum bitrate; the webcam must offer the chosen capture resolution. With the OHF Matter Server 1.6.2 dashboard, `auto` follows the resolution picked in the live view; a fixed `videoResolution` is the maximum: the camera advertises no larger size, and a controller that asks for less gets a smaller video. The webcam must then offer the smaller capture resolutions too. In `auto` mode, Matterbridge keeps `videoBitrate` within the allocated stream's range and at or above the selected mode's minimum bitrate. Suggested bitrate values: ~300 for `320x240`, ~600 for `640x360`, ~800 for `640x480`, ~2000 for `1280x720`, ~2200 for `1280x960`, and ~2500 for `1920x1080`. These options apply to Matter streaming, not the local Play preview. Save and restart the plugin to apply changes.
 
 ## Webcam access
 
