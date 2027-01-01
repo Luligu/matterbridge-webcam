@@ -1,6 +1,6 @@
 {
   "name": "matterbridge-webcam",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Matterbridge USB/integrated webcam plugin",
   "author": "https://github.com/Luligu",
   "license": "Apache-2.0",
